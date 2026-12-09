@@ -34,7 +34,7 @@ window.DETAILS.spatial = {
     { title: "Validation in an anechoic chamber",
       paragraphs: [
         "Two loudspeakers in an anechoic chamber played a synthetic combustion-like order signal (orders 1, 2, 4, 6 and 8, engine speed rising from 900 to 3000 rpm) and an independent band-limited noise. The array recorded at 48 kHz three 10-second segments: noise only, orders only, and both together. The separation of the mixture was compared with the segments recorded alone.",
-        "The separated order matched the recorded order with an energy-weighted correlation of 0.975; the residual matched the recorded noise with 0.88. The recorded order and noise came from directions 90° apart, at azimuths of −49° and +39°. The separated parts reproduced these directions to within 0° and 4° on the 2° grid, with map correlations of 1.00 and 0.99."
+        "The separated order matched the recorded order with an energy-weighted correlation of 0.975; the residual matched the recorded noise with 0.88. The recorded order and noise came from directions 90° apart: azimuth −49° at elevation +3°, and azimuth +39° at elevation −19°. The separated parts reproduced these directions to within 0° and 4° on the 2° grid, with map correlations of 1.00 and 0.99."
       ],
       figures: [
         { src: "img/studies/spatial/doa_anechoic.png", w: 268, h: 147,

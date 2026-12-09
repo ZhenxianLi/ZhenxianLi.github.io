@@ -48,7 +48,7 @@ window.DETAILS.dyno = {
       ],
       figures: [
         { src: "img/studies/dyno/scenarios.png", w: 538, h: 118,
-          alt: "List of the four scenarios: WOT, full throttle on a dyno ramp from 7 to 112 km/h; POT, part throttle on the same 0.9 km/h per s ramp; free rolling, no throttle while the dyno sweeps the speed range; free driving, road-load simulation with the driver setting the speed.",
+          alt: "List of the four scenarios: WOT, full throttle on a dyno ramp of 0.9 km/h per s; POT, part throttle on the same ramp; free rolling, no throttle while the dyno sweeps the speed range; free driving, road-load simulation with the driver setting the speed.",
           caption: "The four scenarios run with each car." }
       ] },
     { title: "Where the data are used",

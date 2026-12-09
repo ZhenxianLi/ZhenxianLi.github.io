@@ -6,7 +6,7 @@ window.DETAILS.driving = {
   card: [
     { label: "Question", text: "Does the cabin sound change how people drive in town, and do drivers' reports match their driving?" },
     { label: "Method", text: "25 drivers in a simulator, three sounds on the same car: a baseline drive, then an urban free drive of ten taxi rides at 30 km/h. Ratings after each sound." },
-    { label: "Result", text: "Without motor tones drivers rated their sense of speed lower (corrected), exceeded 30 km/h more and more red-light launches reached 30 km/h (outliers trimmed, uncorrected). Following and braking did not differ." }
+    { label: "Result", text: "Without motor tones drivers rated their sense of speed lower and more red-light launches reached 30 km/h (both corrected); they also exceeded 30 km/h more (outliers trimmed, uncorrected). Following and braking did not differ." }
   ],
 
   facts: [
@@ -46,7 +46,7 @@ window.DETAILS.driving = {
     { title: "Sense of acceleration",
       paragraphs: [
         "Said: 16 of 25 thought the sounds changed \"Pulling away and accelerating\" (mean 4.44). \"Each time I pulled away (from a stop or a red light), I could clearly feel how fast the car was accelerating\" was rated 4.04, 5.04 and 5.28 (−1.00, p = .009, uncorrected).",
-        "Did: after a red light, 44.9 % of launches reached 30 km/h with background only against 32.1 % with EV sound (ICEV sound 39.1 %); +12.8 points [5.2, 20.4], 20 of 23 drivers higher, p = .002. All 25 drivers: speed 5 s after the start was 1.39 km/h higher (p = .018, uncorrected)."
+        "Did: after a red light, 44.9 % of launches reached 30 km/h with background only against 32.1 % with EV sound (ICEV sound 39.1 %); +12.8 points [5.2, 20.4], higher for 20 drivers, lower for 3 and equal for 2; p = .002, Holm-corrected p = .042. All 25 drivers: speed 5 s after the start was 1.39 km/h higher (p = .018, uncorrected)."
       ],
       figures: [
         { src: "img/studies/driving/said_2_pulling_away.png", w: 428, h: 251,

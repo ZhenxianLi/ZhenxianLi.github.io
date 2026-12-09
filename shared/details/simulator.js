@@ -40,7 +40,7 @@ window.DETAILS.simulator = {
       ] },
     { title: "What was run on it",
       paragraphs: [
-        "The same 25 drivers did three experiments on the simulator: holding 40 and 100 km/h on a straight road without a speedometer; a baseline drive through a town course with speed limits and red lights, followed by a car-following drive; and an urban free drive, ten taxi rides through a city with traffic and pedestrians at a limit of 30 km/h."
+        "The same 25 drivers did three experiments on the simulator: holding 40 and 100 km/h on a straight road with the speedometer visible or hidden; a baseline drive through a town course with speed limits and red lights, followed by a car-following drive; and an urban free drive, ten taxi rides through a city with traffic and pedestrians at a limit of 30 km/h."
       ] }
   ],
 

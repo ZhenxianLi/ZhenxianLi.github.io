@@ -35,8 +35,8 @@ window.DETAILS.holding = {
       ] },
     { title: "Sound makes a held speed steadier",
       paragraphs: [
-        "With the speedometer hidden and no sound, the SD of the held speed was 6.4 km/h (geometric mean over drivers of the three holds). Against no sound it fell by 42 % with background only (ratio 0.58, [0.51, 0.66], 25 of 25 drivers), by 62 % with EV sound (ratio 0.38, 95 % CI [0.31, 0.46], 25 of 25 drivers) and by 52 % with ICEV sound (ratio 0.48, [0.41, 0.57], 24 of 25 drivers). The EV and ICEV reductions are significant after Holm correction.",
-        "With the speedometer visible the SD was only 0.9 to 1.4 km/h, and sound still lowered it: by 25 % with EV sound (corrected p = .043) and by 23 % with ICEV sound (corrected p = .062)."
+        "With the speedometer hidden and no sound, the SD of the held speed was 6.4 km/h (geometric mean over drivers of the three holds). Against no sound it fell by 42 % with background only (ratio 0.58, 95 % CI [0.51, 0.66], 25 of 25 drivers), by 62 % with EV sound (ratio 0.38, [0.31, 0.46], 25 of 25 drivers) and by 52 % with ICEV sound (ratio 0.48, [0.41, 0.57], 24 of 25 drivers). The EV and ICEV reductions are significant after Holm correction.",
+        "With the speedometer visible the SD was only 0.9 to 1.4 km/h. EV sound still lowered it, by 25 % (corrected p = .043); with ICEV sound it was 23 % lower, which is not significant after correction (p = .006, corrected p = .062)."
       ],
       figures: [
         { src: "img/studies/holding/benefits.png", w: 794, h: 61,

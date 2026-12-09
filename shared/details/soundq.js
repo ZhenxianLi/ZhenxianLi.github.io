@@ -1,7 +1,7 @@
 window.DETAILS = window.DETAILS || {};
 window.DETAILS.soundq = {
   basis: "unpublished",
-  lead: "How does the cabin sound of electric cars differ from that of combustion-engine cars? Road recordings of 17 electric and 19 combustion-engine production cars are compared over the speed range.",
+  lead: "How does the cabin sound of electric cars differ from that of combustion-engine cars? The data are road recordings of 17 electric and 19 combustion-engine production cars; 17 and 12 of them are compared over the speed range.",
 
   card: [
     { label: "Question", text: "How does the cabin sound of electric cars (EV) differ from that of combustion-engine cars (ICEV) at the same speed?" },
@@ -29,7 +29,7 @@ window.DETAILS.soundq = {
     { title: "Method",
       paragraphs: [
         "Loudness was computed with the hearing model of ECMA-418-2. For each car, the loudness of a full-throttle run-up was averaged in 2 km/h speed bins, which gives one curve per car. Repeated runs of a car were combined, so each car counts once.",
-        "Across the cars of a class, the median of these curves and the middle 50 % of the cars describe the class. Only 12 of the combustion-engine cars had a speed signal in this run, so the comparison against speed uses 17 electric and 12 combustion-engine cars. The statistics are descriptive."
+        "Across the cars of a class, the median of these curves and the middle 50 % of the cars describe the class. Six of the combustion-engine cars had no speed signal and the full-throttle recording of a seventh was clipped, so the comparison against speed uses 17 electric and 12 combustion-engine cars. The statistics are descriptive."
       ] },
     { title: "Result: loudness",
       paragraphs: [

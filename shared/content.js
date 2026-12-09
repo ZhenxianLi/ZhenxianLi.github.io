@@ -71,7 +71,7 @@ window.SITE = {
       status: "paper", venue: "SAE Technical Paper 2026-01-0671", link: "https://doi.org/10.4271/2026-01-0671" },
     { id: "holding", stage: "action", ring: 7, kind: "Experiment",
       title: "Holding a speed without a speedometer", short: "Holding a speed",
-      summary: "Twenty-five drivers held 40 and 100 km/h without a speedometer, with no sound, with road and wind noise only, with EV sound or with combustion-engine sound.",
+      summary: "Twenty-five drivers held 40 and 100 km/h with the speedometer visible or hidden, with no sound, with road and wind noise only, with EV sound or with combustion-engine sound.",
       status: "progress", note: "Journal article in preparation" },
     { id: "driving", stage: "action", ring: 8, kind: "Experiment",
       title: "Driving in town with different cabin sounds", short: "Driving in town",
