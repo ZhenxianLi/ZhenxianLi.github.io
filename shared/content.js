@@ -51,7 +51,7 @@ window.SITE = {
     { id: "spatial", stage: "sound", ring: 2, kind: "Method",
       title: "Spatial decomposition of cabin noise", short: "Spatial decomposition",
       summary: "Order tracking on a 19-microphone Ambisonics sphere splits cabin noise into the orders of the drive units and the road and wind noise, each with its direction.",
-      status: "paper", venue: "Forum Acusticum 2026", link: "" },
+      status: "paper", venue: "Forum Acusticum 2026", link: "https://www.researchgate.net/publication/414380572_ORDER-BASED_SPATIAL_DECOMPOSITION_IN_HIGHER-ORDER_AMBISONICS_FOR_VEHICLE_INTERIOR_NOISE_ANALYSIS" },
     { id: "soundq", stage: "sound", ring: 3, kind: "Analysis",
       title: "Cabin sound of 17 EVs and 19 ICEVs", short: "EV and ICEV sound",
       summary: "Loudness and tonal content in the cabins of 17 electric and 19 combustion-engine cars, compared at the same speed. The analysis is being revised for the thesis.",
@@ -63,7 +63,7 @@ window.SITE = {
     { id: "tonality", stage: "perception", ring: 5, kind: "Listening tests",
       title: "Tonality metrics against listeners", short: "Tonality metrics",
       summary: "Two listening tests check how well tonality metrics predict the tonality that listeners hear in electric, hybrid and combustion cars.",
-      status: "paper", venue: "Forum Acusticum 2026", link: "", note: "Journal article in preparation" },
+      status: "paper", venue: "Forum Acusticum 2026", link: "https://www.researchgate.net/publication/414382635_EVALUATION_OF_PSYCHOACOUSTIC_TONALITY_MODELS_FOR_CABIN_NOISE_ACROSS_VEHICLE_POWERTRAINS", note: "Journal article in preparation" },
     { id: "jnd", stage: "perception", ring: 6, kind: "Experiment",
       title: "Noticing a change of speed", short: "Speed change",
       summary: "At 100 km/h, viewers noticed a speed change of 1.9 km/h with combustion-engine sound, 3.5 km/h with EV sound and 5.2 km/h without sound.",
@@ -86,10 +86,10 @@ window.SITE = {
       link: "https://doi.org/10.4271/2026-01-0671" },
     { year: 2026, study: "tonality",
       title: "Evaluation of Psychoacoustic Tonality Models for Cabin Noise Across Vehicle Powertrains",
-      authors: "Z. Li, E. Parizet", venue: "Forum Acusticum 2026, Graz", link: "" },
+      authors: "Z. Li, E. Parizet", venue: "Forum Acusticum 2026, Graz", link: "https://www.researchgate.net/publication/414382635_EVALUATION_OF_PSYCHOACOUSTIC_TONALITY_MODELS_FOR_CABIN_NOISE_ACROSS_VEHICLE_POWERTRAINS" },
     { year: 2026, study: "spatial",
       title: "Order-Based Spatial Decomposition in Higher-Order Ambisonics for Vehicle Interior Noise Analysis",
-      authors: "Z. Li", venue: "Forum Acusticum 2026, Graz", link: "" }
+      authors: "Z. Li", venue: "Forum Acusticum 2026, Graz", link: "https://www.researchgate.net/publication/414380572_ORDER-BASED_SPATIAL_DECOMPOSITION_IN_HIGHER-ORDER_AMBISONICS_FOR_VEHICLE_INTERIOR_NOISE_ANALYSIS" }
   ],
   inPreparation: [
     "Tonality metrics and listening tests with electric, hybrid and combustion-engine cabin sound (journal article)",

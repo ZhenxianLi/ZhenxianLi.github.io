@@ -53,6 +53,6 @@ window.DETAILS.spatial = {
 
   references: [
     { text: "Z. Li (2026). Order-Based Spatial Decomposition in Higher-Order Ambisonics for Vehicle Interior Noise Analysis. Forum Acusticum 2026, Graz.",
-      link: "" }
+      link: "https://www.researchgate.net/publication/414380572_ORDER-BASED_SPATIAL_DECOMPOSITION_IN_HIGHER-ORDER_AMBISONICS_FOR_VEHICLE_INTERIOR_NOISE_ANALYSIS" }
   ]
 };

@@ -75,7 +75,7 @@ window.DETAILS.tonality = {
 
   references: [
     { text: "Z. Li, E. Parizet (2026). Evaluation of Psychoacoustic Tonality Models for Cabin Noise Across Vehicle Powertrains. Forum Acusticum 2026, Graz.",
-      link: "" },
+      link: "https://www.researchgate.net/publication/414382635_EVALUATION_OF_PSYCHOACOUSTIC_TONALITY_MODELS_FOR_CABIN_NOISE_ACROSS_VEHICLE_POWERTRAINS" },
     { text: "Journal article in preparation.", link: "" }
   ]
 };
