@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zhenxian Li</title>
+<meta name="description" content="I study how the interior sound of electric vehicles affects the way drivers perceive and control their speed. My PhD is part of GAP_NOISE, a Marie Skłodowska-Curie doctoral network.">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+
+  <header class="head">
+    <div class="who">
+      <img class="portrait" id="portrait" src="img/portrait.jpg" width="1500" height="1200" alt="Portrait of Zhenxian Li">
+      <div class="who-text">
+        <h1 class="name" id="name"></h1>
+        <p class="role" id="role"></p>
+        <p class="affil" id="affil"></p>
+      </div>
+    </div>
+    <ul class="links" id="links"></ul>
+    <p class="bio" id="bio"></p>
+  </header>
+
+  <main>
+    <section class="stage" id="stage" aria-label="Research loop">
+      <div class="wheel-box" id="wheel-box">
+        <div class="wheel" id="wheel">
+          <svg id="wheel-svg" viewBox="-530 -530 1060 1060" role="group" aria-label="Research loop: Vehicle, Cabin sound, Perception, Action"></svg>
+          <div class="hub" id="hub">
+            <div class="hub-rest" id="hub-rest">
+              <h2 class="hub-q" id="hub-q"></h2>
+              <p class="hub-note" id="hub-note"></p>
+            </div>
+            <div class="hub-detail" id="hub-detail"></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card" id="card" aria-label="Study">
+        <div class="readout" id="readout">
+          <button class="overview" id="overview" type="button">Overview</button>
+          <div class="ro-rest" id="ro-rest">
+            <p class="eyebrow" id="eyebrow"></p>
+            <p class="ro-intro" id="intro"></p>
+            <p class="ro-hint" id="hint"></p>
+          </div>
+          <div class="ro-detail" id="ro-detail" aria-live="polite"></div>
+          <nav class="ro-nav at-rest" id="ro-nav" aria-label="Go through the studies">
+            <button class="nav-btn" id="prev" type="button"><span class="arr" aria-hidden="true">←</span> Previous</button>
+            <span class="ro-pos" id="pos"></span>
+            <button class="nav-btn" id="next" type="button"><span id="next-label">First study</span> <span class="arr" aria-hidden="true">→</span></button>
+          </nav>
+        </div>
+        <div class="index" id="index">
+          <p class="ix-head" aria-hidden="true"><span>Studies</span><span>Status</span></p>
+          <ul class="ix-list" id="ix-list"></ul>
+        </div>
+      </aside>
+    </section>
+
+    <section class="block studies" id="studies" aria-labelledby="studies-h">
+      <h2 class="block-h" id="studies-h">Studies</h2>
+      <div class="groups" id="groups"></div>
+    </section>
+
+    <section class="block" id="publications" aria-labelledby="pubs-h">
+      <h2 class="block-h" id="pubs-h">Publications</h2>
+      <ol class="pubs" id="pubs"></ol>
+      <h3 class="sub-h">In preparation</h3>
+      <ul class="pubs prep" id="prep"></ul>
+    </section>
+
+    <section class="block" id="contact" aria-labelledby="contact-h">
+      <h2 class="block-h" id="contact-h">Contact</h2>
+      <dl class="contact" id="contact-list"></dl>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p id="funding"></p>
+    <p id="copyright"></p>
+  </footer>
+</div>
+
+<script src="shared/content.js"></script>
+<!-- detail data of each study (window.DETAILS); a file that does not exist yet is simply skipped -->
+<script src="shared/details/dyno.js"></script>
+<script src="shared/details/simulator.js"></script>
+<script src="shared/details/spatial.js"></script>
+<script src="shared/details/soundq.js"></script>
+<script src="shared/details/lisqm.js"></script>
+<script src="shared/details/tonality.js"></script>
+<script src="shared/details/jnd.js"></script>
+<script src="shared/details/holding.js"></script>
+<script src="shared/details/driving.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
