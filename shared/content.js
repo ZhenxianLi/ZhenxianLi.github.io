@@ -10,6 +10,7 @@ window.SITE = {
     address: "Laboratoire Vibrations Acoustique (LVA), INSA Lyon, 69621 Villeurbanne, France",
     links: [
       { label: "Email", href: "mailto:zhenxian.li@insa-lyon.fr" },
+      { label: "ORCID", href: "https://orcid.org/0009-0000-1052-3399" },
       { label: "LinkedIn", href: "https://www.linkedin.com/in/zhenxian-li-acoustics" },
       { label: "GitHub", href: "https://github.com/ZhenxianLi" },
       { label: "LISQM", href: "https://zhenxianli.github.io/LISQM/" }
@@ -21,8 +22,8 @@ window.SITE = {
     question: "How does the sound of electric vehicles affect the driver?",
     intro: "A car's speed and load set the sound in its cabin. The driver hears this sound and works the pedals, and the speed changes again. Each study looks at one step of this loop.",
     note: "A driving simulator closes the loop in the lab.",
-    hintHover: "Hover over a study to read more. Click it to open its page.",
-    hintTouch: "Tap a study to read more. Tap again to open its page."
+    hintHover: "Hover over a step or a study to read more. Click a study to open its page.",
+    hintTouch: "Tap a step or a study to read more. Tap a study again to open its page."
   },
 
   stages: [

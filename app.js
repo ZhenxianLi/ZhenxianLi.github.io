@@ -11,7 +11,7 @@
   /* geometry in SVG units, outer radius R = 500, compass angles (0 = top, clockwise) */
   var VB = 530;
   var R_STUDY = [400, 500], R_STEP = [310, 380], R_HUB = 280;
-  var GAP = 1.5, STEP_GAP = 2.4, CHEV = 3.4, LIFT = 17;
+  var GAP = 1.5, STEP_GAP = 2.4, CHEV = 3.4, LIFT = 17, STEP_LIFT = 12;
   var QUARTER = { vehicle: 225, sound: 315, perception: 45, action: 135 };
 
   var stages = SITE.stages.slice();
@@ -146,10 +146,13 @@
 
   stages.forEach(function (st) {
     var a0 = QUARTER[st.id] + STEP_GAP / 2, a1 = QUARTER[st.id] + 90 - STEP_GAP / 2;
-    var g = s('g', { 'class': 'step', 'data-step': st.id, 'aria-hidden': 'true' }, gSteps);
-    var firstRing = studies.filter(function (x) { return x.stage === st.id; })[0];
-    var ap = s('g', { 'class': 'appear' }, g);
-    ap.style.animationDelay = ((firstRing ? firstRing.ring : 0) * STAGGER) + 'ms';
+    var mine = studies.filter(function (x) { return x.stage === st.id; });
+    /* a step is selected like a study, by hover, focus or tap; it has no page of its own */
+    var g = s('g', { 'class': 'step', 'data-step': st.id, tabindex: '0', role: 'button',
+      'aria-label': st.label + '. ' + st.text + ' ' + mine.length + (mine.length === 1 ? ' study.' : ' studies.') }, gSteps);
+    var move = s('g', { 'class': 'step-move' }, g);
+    var ap = s('g', { 'class': 'appear' }, move);
+    ap.style.animationDelay = ((mine[0] ? mine[0].ring : 0) * STAGGER) + 'ms';
     s('path', { 'class': 'step-shape', d: chevron(R_STEP[0], R_STEP[1], a0, a1, CHEV) }, ap);
     var mid = (a0 + a1) / 2 + CHEV / 2;
     var id = 'arc-step-' + st.id;
@@ -157,7 +160,7 @@
     var t = s('text', { 'class': 'step-label', 'dominant-baseline': 'central' }, ap);
     var tp = s('textPath', { href: '#' + id, startOffset: '50%', 'text-anchor': 'middle' }, t);
     tp.textContent = st.label.toUpperCase();
-    stepEls[st.id] = g;
+    stepEls[st.id] = { el: g, move: move, mid: mid };
   });
 
   var perStage = {};
@@ -259,7 +262,7 @@
   /* ---------- selection ---------- */
   var hub = $('hub'), hubDetail = $('hub-detail');
   var readout = $('readout'), roDetail = $('ro-detail'), roNav = $('ro-nav');
-  var state = { id: null, hoverStep: null };
+  var state = { id: null, step: null };          /* at most one of the two: a study or a step */
   var rowEls = {};
 
   function roNodes(st) {
@@ -305,36 +308,73 @@
     frag.appendChild(row);
     return frag;
   }
-  function fillReadout(st) {
-    roDetail.textContent = '';
-    if (!st) { roDetail.removeAttribute('data-c'); return; }
-    roDetail.setAttribute('data-c', st.stage);
-    roDetail.appendChild(roNodes(st));
+  /* a step in the card: what it is, and its studies, each opening its page */
+  function roStepNodes(sg) {
+    var frag = doc.createDocumentFragment();
+    var mine = perStage[sg.id] || [];
+    var line = h('p', 'ro-line');
+    line.appendChild(h('span', 'ro-step', 'Step ' + sg.n + ' of ' + stages.length));
+    line.appendChild(doc.createTextNode(' · ' + mine.length + (mine.length === 1 ? ' study' : ' studies')));
+    frag.appendChild(line);
+    frag.appendChild(h('h2', 'ro-title', sg.label));
+    frag.appendChild(h('p', 'ro-lead', sg.text));
+    var ul = h('ul', 'ro-sts');
+    mine.forEach(function (st) {
+      var li = h('li');
+      var a = h('a', 'ro-st'); a.href = studyUrl(st);
+      var meta = h('span', 'ro-st-meta');
+      var dot = h('span', 'dot' + (st.status === 'progress' ? ' is-hollow' : '')); dot.setAttribute('aria-hidden', 'true');
+      meta.appendChild(dot);
+      meta.appendChild(doc.createTextNode(st.kind + ' · ' + SITE.status[st.status]));
+      a.appendChild(meta);
+      a.appendChild(h('span', 'ro-st-title', st.title));
+      a.appendChild(h('span', 'ro-st-sum', st.summary));
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    frag.appendChild(ul);
+    return frag;
   }
-  /* the readout keeps the height of its longest study, so the index below never moves */
+  function fillReadout(st, sg) {
+    roDetail.textContent = '';
+    if (st) { roDetail.setAttribute('data-c', st.stage); roDetail.appendChild(roNodes(st)); }
+    else if (sg) { roDetail.setAttribute('data-c', sg.id); roDetail.appendChild(roStepNodes(sg)); }
+    else { roDetail.removeAttribute('data-c'); }
+  }
+  /* the readout keeps the height of its longest study or step, so the index below never moves */
   function sizeReadout() {
     roDetail.style.minHeight = '';
     /* narrow layout: there is no index under the readout, so it takes its own height (no empty room on phones) */
     if (window.matchMedia('(max-width: 999px)').matches) return;
     var max = $('ro-rest').offsetHeight;
     studies.forEach(function (st) { fillReadout(st); max = Math.max(max, roDetail.offsetHeight); });
+    stages.forEach(function (sg) { fillReadout(null, sg); max = Math.max(max, roDetail.offsetHeight); });
     roDetail.style.minHeight = max + 'px';
-    fillReadout(state.id ? studyById[state.id] : null);
+    fillReadout(state.id ? studyById[state.id] : null, state.step ? stageById[state.step] : null);
   }
 
   var shownHub = null, shownRo = null;
   function render(force) {
     var id = state.id, st = id ? studyById[id] : null;
-    var stepId = state.hoverStep || (st ? st.stage : null);
-    svg.classList.toggle('has-sel', !!st);
+    var sg = state.step ? stageById[state.step] : null;
+    var stepId = sg ? sg.id : (st ? st.stage : null);
+    svg.classList.toggle('has-sel', !!(st || sg));
     studies.forEach(function (x) {
-      var e = segEls[x.id], on = x.id === id;
+      var e = segEls[x.id], on = x.id === id, inStep = !!sg && x.stage === sg.id;
       e.el.classList.toggle('is-sel', on);
+      e.el.classList.toggle('in-step', inStep);
       var g = segGeo[x.id], t = g.mid * Math.PI / 180;
       e.move.setAttribute('transform', on ? 'translate(' + r2(LIFT * Math.sin(t)) + ' ' + r2(-LIFT * Math.cos(t)) + ')' : 'translate(0 0)');
       rowEls[x.id].classList.toggle('is-sel', on);
+      rowEls[x.id].classList.toggle('in-step', inStep);
     });
-    stages.forEach(function (x) { stepEls[x.id].classList.toggle('is-step', st ? x.id === st.stage : false); });
+    /* the step of the selection stays in colour; a selected step also moves out, like a study */
+    stages.forEach(function (x) {
+      var e = stepEls[x.id], lift = !!sg && x.id === sg.id, t = e.mid * Math.PI / 180;
+      e.el.classList.toggle('is-step', x.id === stepId);
+      e.el.classList.toggle('is-sel', lift);
+      e.move.setAttribute('transform', lift ? 'translate(' + r2(STEP_LIFT * Math.sin(t)) + ' ' + r2(-STEP_LIFT * Math.cos(t)) + ')' : 'translate(0 0)');
+    });
 
     /* hub: the step */
     if (stepId !== shownHub || force) {
@@ -353,30 +393,42 @@
       }
       shownHub = stepId;
     }
-    /* card: the study */
-    if (id !== shownRo || force) {
-      fillReadout(st);
-      if (st && readout.classList.contains('is-on') && !reduced && !force) {
+    /* card: the study or the step */
+    var key = st ? 'study:' + id : (sg ? 'step:' + sg.id : null);
+    if (key !== shownRo || force) {
+      fillReadout(st, sg);
+      if (key && readout.classList.contains('is-on') && !reduced && !force) {
         roDetail.classList.remove('swap'); void roDetail.offsetWidth; roDetail.classList.add('swap');
       }
-      readout.classList.toggle('is-on', !!st);
-      shownRo = id;
+      readout.classList.toggle('is-on', !!key);
+      shownRo = key;
     }
     /* previous / next */
-    roNav.classList.toggle('at-rest', !st);
-    $('next-label').textContent = st ? 'Next' : 'First study';
+    roNav.classList.toggle('at-rest', !key);
+    $('next-label').textContent = key ? 'Next' : 'First study';
     $('pos').textContent = st ? (studies.indexOf(st) + 1) + ' of ' + studies.length : '';
   }
 
   function select(id) {
-    if (state.id === id) { return; }
-    state.id = id;
+    if (state.id === id && !state.step) { return; }
+    state.id = id; state.step = null;
     render();
   }
-  function clear() { if (state.id) { state.id = null; render(); } }
-  /* the previous or next study in loop order, wrapping round; from rest, the first */
+  function selectStep(sid) {
+    if (state.step === sid) { return; }
+    state.step = sid; state.id = null;
+    render();
+  }
+  function clear() { if (state.id || state.step) { state.id = null; state.step = null; render(); } }
+  /* the previous or next study in loop order, wrapping round; from rest, the first; from a step, its first
+     study (next) or the study before it (previous) */
   function neighbour(d) {
-    var n = studies.length, i = state.id ? studies.indexOf(studyById[state.id]) : -1;
+    var n = studies.length;
+    if (state.step) {
+      var f = studies.indexOf(perStage[state.step][0]);
+      return d > 0 ? studies[f].id : studies[(f - 1 + n) % n].id;
+    }
+    var i = state.id ? studies.indexOf(studyById[state.id]) : -1;
     if (i < 0) { return studies[d > 0 ? 0 : n - 1].id; }
     return studies[(i + d + n) % n].id;
   }
@@ -413,24 +465,33 @@
   studies.forEach(function (st) { wire(segEls[st.id].el, st); wire(rowEls[st.id], st); });
 
   stages.forEach(function (stg) {
-    var g = stepEls[stg.id];
-    g.addEventListener('pointerenter', function (e) {
-      if (e.pointerType === 'touch') { return; }
-      state.hoverStep = stg.id; render();
+    var g = stepEls[stg.id].el;
+    g.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') { selectStep(stg.id); } });
+    g.addEventListener('focus', function () { selectStep(stg.id); });
+    g.addEventListener('click', function () { selectStep(stg.id); });
+    g.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectStep(stg.id); }
     });
-    g.addEventListener('pointerleave', function () { state.hoverStep = null; render(); });
   });
 
   $('overview').addEventListener('click', function () { clear(); });
   $('prev').addEventListener('click', function () { select(neighbour(-1)); });
   $('next').addEventListener('click', function () { select(neighbour(1)); });
-  /* arrow keys inside the stage: previous / next; focus on a segment or row moves along with the selection */
+  /* arrow keys inside the stage: previous / next; focus on a segment or row moves along with the selection;
+     on a step they go from step to step */
   $('stage').addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) { return; }
     var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if (!d) { return; }
     e.preventDefault();
-    var id = neighbour(d), t = e.target;
+    var t = e.target, onStep = t.closest && t.closest('.step');
+    if (onStep) {
+      var k = stages.indexOf(stageById[onStep.getAttribute('data-step')]);
+      var nx = stages[(k + d + stages.length) % stages.length].id;
+      selectStep(nx); stepEls[nx].el.focus();
+      return;
+    }
+    var id = neighbour(d);
     var onSeg = t.closest && t.closest('.seg'), onRow = t.closest && t.closest('.ix-row');
     select(id);
     if (onSeg) { segEls[id].el.focus(); } else if (onRow) { rowEls[id].focus(); }
@@ -529,6 +590,6 @@
   var m = /[?&]open=([^&#]+)/.exec(window.location.search);
   if (m) {
     var oid = decodeURIComponent(m[1]);
-    if (studyById[oid]) { select(oid); }
+    if (studyById[oid]) { select(oid); } else if (stageById[oid]) { selectStep(oid); }
   }
 })();

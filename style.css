@@ -73,7 +73,7 @@ a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
 
 /* small tracked capitals, always in the sans */
-.eyebrow, .ro-line, .ro-dt, .ix-head, .hub-step, .g-label, .s-kind, .step-label {
+.eyebrow, .ro-line, .ro-dt, .ro-st-meta, .ix-head, .hub-step, .g-label, .s-kind, .step-label {
   font-family: var(--sans);
 }
 
@@ -118,8 +118,10 @@ a:hover { text-decoration-thickness: 2px; }
 .wheel svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .wheel svg text { font-family: var(--sans); user-select: none; -webkit-user-select: none; pointer-events: none; }
 
-.step-shape { transition: opacity var(--t) var(--ease); }
-.step { cursor: default; transition: opacity var(--t) var(--ease); }
+.step-shape { transition: opacity var(--t) var(--ease); stroke: transparent; stroke-width: 3px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.step { cursor: default; outline: none; transition: opacity var(--t) var(--ease); }
+.step-move { transition: transform var(--t) var(--ease); }
+.step:focus-visible .step-shape { stroke: var(--ink); }
 .step-label { font-weight: 700; letter-spacing: 0.14em; }
 .step[data-step="vehicle"] .step-shape { fill: var(--vehicle); }
 .step[data-step="sound"] .step-shape { fill: var(--sound); }
@@ -224,6 +226,16 @@ a:hover { text-decoration-thickness: 2px; }
 .ro-dl { margin-top: var(--s3); display: grid; row-gap: 10px; }
 .ro-dt { font-size: 11.5px; font-weight: 700; letter-spacing: var(--track); line-height: 1.4; text-transform: uppercase; color: var(--c-deep); }
 .ro-dd { font-size: var(--fs-card); line-height: var(--lh-card); margin-top: 2px; max-width: 36em; }
+/* a step in the card: its sentence, then its studies */
+.ro-lead { font-size: var(--fs-card); line-height: var(--lh-card); margin-top: var(--s2); max-width: 36em; }
+.ro-sts { margin: var(--s3) calc(-1 * var(--s3)) 0; display: grid; row-gap: 2px; }
+.ro-st { display: block; padding: 7px var(--s3) 9px; border-radius: 10px; color: var(--ink); text-decoration: none; transition: background-color var(--t) var(--ease); }
+.ro-st:hover { background: var(--paper); }
+.ro-st:focus-visible { background: var(--paper); outline-offset: 0; }
+.ro-st-meta { display: flex; align-items: center; gap: var(--s2); font-size: 11.5px; font-weight: 700; letter-spacing: var(--track); line-height: 1.4; text-transform: uppercase; color: var(--c-deep); }
+.ro-st-meta .dot { width: 8px; height: 8px; }
+.ro-st-title { display: block; font-size: var(--fs-card); font-weight: 700; line-height: 1.35; margin-top: 3px; }
+.ro-st-sum { display: block; font-size: 15px; line-height: 1.45; margin-top: 2px; color: var(--ink-2); max-width: 36em; }
 
 .ro-row {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s4);
@@ -279,7 +291,7 @@ a:hover { text-decoration-thickness: 2px; }
   background: var(--c); opacity: 0;
 }
 .ix-row.is-sel { font-weight: 700; background: var(--paper); }
-.ix-row.is-sel::before { opacity: 1; }
+.ix-row.is-sel::before, .ix-row.in-step::before { opacity: 1; }
 .ix-name { flex: 1; min-width: 0; }
 .ix-status { font-family: var(--sans); font-size: 13px; color: var(--ink-2); font-weight: 400; white-space: nowrap; }
 .ix-row .dot { width: 9px; height: 9px; }
@@ -393,5 +405,5 @@ a:hover { text-decoration-thickness: 2px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .appear, .hub-detail.swap, .ro-detail.swap { animation: none; }
-  .seg, .seg-move, .seg-shape, .seg-label, .step, .hub-rest, .hub-detail, .ro-rest, .ro-detail, .btn, .btn-q { transition: none; }
+  .seg, .seg-move, .seg-shape, .seg-label, .step, .step-move, .step-shape, .ro-st, .hub-rest, .hub-detail, .ro-rest, .ro-detail, .btn, .btn-q { transition: none; }
 }
