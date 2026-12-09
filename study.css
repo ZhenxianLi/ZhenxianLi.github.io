@@ -33,6 +33,11 @@ body[data-sp-step="action"]     { --c: var(--action);     --c-deep: var(--action
 .sp-bar-back { font-weight: 600; color: var(--ink-2) !important; text-decoration: none; padding: var(--s2) 0; }
 .sp-bar-name:hover, .sp-bar-back:hover { text-decoration: underline; text-decoration-thickness: 1.5px; }
 .sp-bar-back:hover { color: var(--ink) !important; }
+.sp-bar-r { display: flex; align-items: center; gap: var(--s5); }
+.sp-bar .lang-sw { font-size: 14px; }
+/* Chinese: no negative tracking on titles (the characters would touch), no italic (Chinese has none) */
+:lang(zh) .sp-title, :lang(zh) .sp-index-h, :lang(zh) .sp-nb-title, :lang(zh) .sp-sec-h, :lang(zh) .sp-fact-v { letter-spacing: 0; }
+:lang(zh) .sp-follow p { font-style: normal; }
 
 /* ---------- head ---------- */
 .sp-head {

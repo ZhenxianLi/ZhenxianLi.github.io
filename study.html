@@ -7,20 +7,23 @@
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="study.css">
+<script src="lang.js"></script>
 </head>
 <body class="sp-body">
 <!-- The detail page of one study: study.html?id=<study id>. Built by study.js from shared/content.js (window.SITE)
-     and shared/details/<id>.js (window.DETAILS[id]), which study.js loads itself. -->
+     and shared/details/<id>.js (window.DETAILS[id]), which study.js loads itself; in Chinese (lang.js) from
+     shared/zh/content.js and shared/details/zh/<id>.js. -->
 <div class="sp-page">
   <header class="sp-bar">
     <a class="sp-bar-name" id="sp-name" href="index.html"></a>
-    <a class="sp-bar-back" id="sp-back" href="index.html">← Research loop</a>
+    <span class="sp-bar-r" id="sp-bar-r"><a class="sp-bar-back" id="sp-back" href="index.html" data-i18n="back">← Research loop</a></span>
   </header>
   <main id="sp-main" class="sp-main" aria-live="polite"></main>
   <footer class="sp-foot" id="sp-foot"></footer>
 </div>
-<noscript><p class="sp-noscript">This page needs JavaScript. <a href="index.html">Go to the home page</a>.</p></noscript>
+<noscript><p class="sp-noscript">This page needs JavaScript. <a href="index.html">Go to the home page</a>.<br><span lang="zh-CN">本页需要 JavaScript。<a href="index.html">返回主页</a>。</span></p></noscript>
 <script src="shared/content.js"></script>
+<script src="shared/zh/content.js"></script>
 <script src="study.js"></script>
 </body>
 </html>

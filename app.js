@@ -1,9 +1,13 @@
-/* The wheel: builds the page from window.SITE (shared/content.js). No libraries, no requests. */
+/* The wheel: builds the page from window.SITE (shared/content.js) in the language that lang.js has chosen
+   (window.LANG; Chinese texts from shared/zh/content.js). No libraries; the only requests are the detail files
+   of the studies (their entries for the card), loaded by LANG.loadDetails in the page's language. */
 (function () {
   'use strict';
 
-  var SITE = window.SITE;
+  var L = window.LANG;
+  var SITE = L && L.site();
   if (!SITE) { return; }
+  var T = L.t;
   var NS = 'http://www.w3.org/2000/svg';
   var doc = document;
   var root = doc.documentElement;
@@ -84,7 +88,7 @@
   }
   /* external link of a study, short form for the card */
   function extFor(st) {
-    if (st.link) { return st.status === 'web' ? 'Site ↗' : 'Paper ↗'; }
+    if (st.link) { return st.status === 'web' ? T.siteShort : T.paperShort; }
     if (st.status === 'paper') { return SITE.cta.pending; }
     return '';
   }
@@ -104,6 +108,7 @@
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- identity ---------- */
+  L.apply(doc);                                   /* the fixed texts of index.html (data-i18n) */
   var P = SITE.person;
   $('name').textContent = P.name;
   $('role').textContent = P.role;
@@ -127,6 +132,9 @@
     li.appendChild(a);
     $('links').appendChild(li);
   });
+  var langLi = h('li', 'lang-li'), langA = L.switcher();
+  langLi.appendChild(langA);
+  $('links').appendChild(langLi);
   var R = SITE.research;
   $('intro').textContent = R.intro;
   $('hint').textContent = hoverNone ? R.hintTouch : R.hintHover;      /* texts in shared/content.js */
@@ -136,6 +144,7 @@
 
   /* ---------- wheel ---------- */
   var svg = $('wheel-svg');
+  svg.setAttribute('aria-label', T.loopAria(stages.map(function (x) { return x.label; })));
   var defs = s('defs', {}, svg);
   var gSteps = s('g', { 'class': 'steps' }, svg);
   var gSegs = s('g', { 'class': 'segs' }, svg);
@@ -149,7 +158,7 @@
     var mine = studies.filter(function (x) { return x.stage === st.id; });
     /* a step is selected like a study, by hover, focus or tap; it has no page of its own */
     var g = s('g', { 'class': 'step', 'data-step': st.id, tabindex: '0', role: 'button',
-      'aria-label': st.label + '. ' + st.text + ' ' + mine.length + (mine.length === 1 ? ' study.' : ' studies.') }, gSteps);
+      'aria-label': T.stepAria(st.label, st.text, mine.length) }, gSteps);
     var move = s('g', { 'class': 'step-move' }, g);
     var ap = s('g', { 'class': 'appear' }, move);
     ap.style.animationDelay = ((mine[0] ? mine[0].ring : 0) * STAGGER) + 'ms';
@@ -177,7 +186,7 @@
     var el = s('a', { 'class': 'seg', href: studyUrl(st) }, gSegs);
     el.setAttribute('data-step', st.stage);
     el.setAttribute('data-id', st.id);
-    el.setAttribute('aria-label', st.title + '. ' + stageById[st.stage].label + '. ' + statusLine(st).join('. ') + '.');
+    el.setAttribute('aria-label', T.segAria(st.title, stageById[st.stage].label, statusLine(st)));
 
     var move = s('g', { 'class': 'seg-move' }, el);
     var ap = s('g', { 'class': 'appear' }, move);
@@ -194,12 +203,13 @@
     measureText.textContent = str;
     return measureText.getComputedTextLength();
   }
+  /* two lines of about equal length, broken at a space or, in Chinese, at a zero-width space (U+200B) */
   function splitTwo(str) {
-    var words = str.split(' ');
-    if (words.length < 2) { return null; }
     var best = null, bestD = 1e9;
-    for (var i = 1; i < words.length; i++) {
-      var a = words.slice(0, i).join(' '), b = words.slice(i).join(' ');
+    for (var i = 1; i < str.length - 1; i++) {
+      var c = str.charAt(i);
+      if (c !== ' ' && c !== '\u200b') { continue; }
+      var a = str.slice(0, i), b = str.slice(i + 1);
       var d = Math.abs(a.length - b.length);
       if (d < bestD) { bestD = d; best = [a, b]; }
     }
@@ -293,13 +303,13 @@
     stat.appendChild(doc.createTextNode(SITE.status[st.status]));
     row.appendChild(stat);
     var acts = h('span', 'ro-acts');
-    var open = h('a', 'btn', 'Open the study →'); open.href = studyUrl(st);
-    open.setAttribute('aria-label', 'Open the study: ' + st.title);
+    var open = h('a', 'btn', T.openStudy); open.href = studyUrl(st);
+    open.setAttribute('aria-label', T.openStudyAria(st.title));
     acts.appendChild(open);
     var ext = extFor(st);
     if (st.link) {
       var a = h('a', 'btn-q', ext); a.href = st.link; a.target = '_blank'; a.rel = 'noopener';
-      a.setAttribute('aria-label', (st.status === 'web' ? 'Site' : 'Paper') + ' (opens in a new tab)');
+      a.setAttribute('aria-label', T.newTab(st.status === 'web'));
       acts.appendChild(a);
     } else if (ext) {
       acts.appendChild(h('span', 'ro-pending', ext));
@@ -313,8 +323,8 @@
     var frag = doc.createDocumentFragment();
     var mine = perStage[sg.id] || [];
     var line = h('p', 'ro-line');
-    line.appendChild(h('span', 'ro-step', 'Step ' + sg.n + ' of ' + stages.length));
-    line.appendChild(doc.createTextNode(' · ' + mine.length + (mine.length === 1 ? ' study' : ' studies')));
+    line.appendChild(h('span', 'ro-step', T.stepOf(sg.n, stages.length)));
+    line.appendChild(doc.createTextNode(' · ' + T.nStudies(mine.length)));
     frag.appendChild(line);
     frag.appendChild(h('h2', 'ro-title', sg.label));
     frag.appendChild(h('p', 'ro-lead', sg.text));
@@ -405,8 +415,10 @@
     }
     /* previous / next */
     roNav.classList.toggle('at-rest', !key);
-    $('next-label').textContent = key ? 'Next' : 'First study';
-    $('pos').textContent = st ? (studies.indexOf(st) + 1) + ' of ' + studies.length : '';
+    $('next-label').textContent = key ? T.next : T.firstStudy;
+    $('pos').textContent = st ? T.pos(studies.indexOf(st) + 1, studies.length) : '';
+    /* the language link opens the other language on the same selection */
+    langA.href = L.link({ open: id || state.step || null });
   }
 
   function select(id) {
@@ -570,26 +582,30 @@
 
   /* ---------- contact, footer ---------- */
   var dl = $('contact-list');
-  dl.appendChild(h('dt', null, 'Address'));
+  dl.appendChild(h('dt', null, T.address));
   dl.appendChild(h('dd', null, P.address));
-  dl.appendChild(h('dt', null, 'Email'));
+  dl.appendChild(h('dt', null, T.email));
   var dd = h('dd'); var ma = h('a', null, P.email); ma.href = 'mailto:' + P.email; dd.appendChild(ma);
   dl.appendChild(dd);
   $('funding').textContent = SITE.funding;
   $('copyright').textContent = SITE.copyright;
 
-  /* ---------- start ---------- */
-  layout();
-  var rt = null;
-  if (window.ResizeObserver) {
-    var ro = new ResizeObserver(function () { clearTimeout(rt); rt = setTimeout(layout, 60); }); ro.observe(svg); ro.observe($('card'));
-  } else {
-    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(layout, 100); });
-  }
+  /* ---------- start, once the card entries of the studies are in ---------- */
+  L.loadDetails(studies.map(function (x) { return x.id; }), function () {
+    layout();
+    $('stage').classList.add('is-ready');
+    var rt = null;
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () { clearTimeout(rt); rt = setTimeout(layout, 60); }); ro.observe(svg); ro.observe($('card'));
+    } else {
+      window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(layout, 100); });
+    }
 
-  var m = /[?&]open=([^&#]+)/.exec(window.location.search);
-  if (m) {
-    var oid = decodeURIComponent(m[1]);
-    if (studyById[oid]) { select(oid); } else if (stageById[oid]) { selectStep(oid); }
-  }
+    var m = /[?&]open=([^&#]+)/.exec(window.location.search);
+    if (m) {
+      var oid = decodeURIComponent(m[1]);
+      if (studyById[oid]) { select(oid); } else if (stageById[oid]) { selectStep(oid); }
+    }
+    L.restore();
+  });
 })();

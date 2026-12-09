@@ -1,13 +1,16 @@
-/* The detail page of one study (study.html?id=<id>). Reads window.SITE (shared/content.js), loads
-   shared/details/<id>.js with a script tag (works from file://, no fetch) and renders when it has loaded or failed.
-   An unknown or missing id gives a list of the nine studies. No libraries, no requests beyond that script. */
+/* The detail page of one study (study.html?id=<id>). Reads window.SITE (shared/content.js) in the language
+   that lang.js has chosen (window.LANG), loads shared/details/[zh/]<id>.js with a script tag (works from file://,
+   no fetch) and renders when it has loaded or failed. An unknown or missing id gives a list of the nine studies.
+   No libraries, no requests beyond that script. */
 (function () {
   'use strict';
 
-  var SITE = window.SITE;
+  var L = window.LANG;
+  var SITE = L && L.site();
   var doc = document;
   var NS = 'http://www.w3.org/2000/svg';
   if (!SITE) { return; }
+  var T = L.t;
 
   var studies = SITE.studies.slice().sort(function (a, b) { return a.ring - b.ring; });
   var byId = {}, stageById = {};
@@ -57,8 +60,10 @@
   function dot(stage) { var d = h('span', 'sp-dot'); d.setAttribute('data-sp-c', stage); d.setAttribute('aria-hidden', 'true'); return d; }
 
   /* ---------- bar ---------- */
+  L.apply(doc);
   var P = SITE.person;
   $('sp-name').textContent = P.name;
+  $('sp-bar-r').appendChild(L.switcher());
 
   var m = /[?&]id=([^&#]*)/.exec(window.location.search);
   var id = m ? decodeURIComponent(m[1]) : '';
@@ -72,19 +77,7 @@
   $('sp-back').href = 'index.html?open=' + encodeURIComponent(st.id);
 
   /* ---------- load the details ---------- */
-  window.DETAILS = window.DETAILS || {};
-  var done = false;
-  function finish() {
-    if (done) { return; }
-    done = true;
-    renderStudy(window.DETAILS[st.id] || null);
-  }
-  var tag = doc.createElement('script');
-  tag.src = 'shared/details/' + encodeURIComponent(st.id) + '.js';
-  tag.onload = finish;
-  tag.onerror = finish;
-  doc.body.appendChild(tag);
-  setTimeout(finish, 4000);
+  L.loadDetails([st.id], function () { renderStudy(window.DETAILS[st.id] || null); L.restore(); });
 
   /* ---------- the small wheel (geometry of the home wheel, no lettering) ---------- */
   function wheel(cur) {
@@ -104,7 +97,7 @@
         ' A' + r0 + ' ' + r0 + ' 0 0 0 ' + pt(r0, a0) + ' L' + pt(rm, a0 + d) + ' Z';
     }
     var svg = sv('svg', { 'class': 'sp-wheel-svg', viewBox: (-VB) + ' ' + (-VB) + ' ' + (2 * VB) + ' ' + (2 * VB),
-      role: 'group', 'aria-label': 'The nine studies on the research loop' });
+      role: 'group', 'aria-label': T.wheelAria });
     var gSteps = sv('g', { 'aria-hidden': 'true' }, svg);
     SITE.stages.forEach(function (sg) {
       var a0 = QUARTER[sg.id] + STEP_GAP / 2, a1 = QUARTER[sg.id] + 90 - STEP_GAP / 2;
@@ -118,7 +111,7 @@
       var a0 = QUARTER[s.stage] + i * span + GAP / 2, a1 = QUARTER[s.stage] + (i + 1) * span - GAP / 2;
       var on = s.id === cur.id, t = (a0 + a1) / 2 * Math.PI / 180;
       var a = sv('a', { 'class': 'sp-seg' + (on ? ' is-cur' : ''), href: pageOf(s.id), 'data-sp-c': s.stage,
-        'aria-label': (s.ring + 1) + ' of ' + studies.length + ': ' + s.title + (on ? ' (this page)' : '') }, svg);
+        'aria-label': T.studyAria(s.ring + 1, studies.length, s.title, on) }, svg);
       if (on) { a.setAttribute('aria-current', 'page'); }
       sv('title', {}, a).textContent = s.title;
       sv('path', { d: sector(R_STUDY[0], R_STUDY[1], a0, a1),
@@ -155,7 +148,7 @@
 
     var fig = h('div', 'sp-wheel');
     fig.appendChild(wheel(st));
-    fig.appendChild(h('p', 'sp-pos', (st.ring + 1) + ' of ' + studies.length));
+    fig.appendChild(h('p', 'sp-pos', T.pos(st.ring + 1, studies.length)));
     sec.appendChild(fig);
     return sec;
   }
@@ -165,7 +158,7 @@
     var fe = h('figure', 'sp-fig');
     fe.style.setProperty('--w', f.w + 'px');
     var a = ext(h('a', 'sp-fig-link')); a.href = f.src;
-    a.setAttribute('aria-label', 'Open the figure in a new tab' + (f.alt ? ': ' + f.alt : ''));
+    a.setAttribute('aria-label', T.figAria(f.alt));
     var img = h('img');
     img.src = f.src; img.width = f.w; img.height = f.h; img.alt = f.alt || ''; /* loaded at once: a page has at most about ten figures, and lazy loading left them blank in screenshots and prints */
     a.appendChild(img);
@@ -177,7 +170,7 @@
     var wrap = h('div', 'sp-table-wrap');
     wrap.setAttribute('tabindex', '0');
     wrap.setAttribute('role', 'region');
-    wrap.setAttribute('aria-label', t.caption || 'Table');
+    wrap.setAttribute('aria-label', t.caption || T.table);
     var tb = h('table', 'sp-table');
     if (t.caption) { tb.appendChild(h('caption', null, t.caption)); }
     if (t.head && t.head.length) {
@@ -218,11 +211,11 @@
     var n = studies.length, i = studies.indexOf(st);
     var prev = studies[(i - 1 + n) % n], next = studies[(i + 1) % n];
     var nav = h('nav', 'sp-nav');
-    nav.setAttribute('aria-label', 'Other studies');
+    nav.setAttribute('aria-label', T.otherStudies);
     function nb(s, dir) {
       var a = h('a', 'sp-nb sp-nb-' + dir); a.href = pageOf(s.id);
       a.rel = dir;
-      a.appendChild(h('span', 'sp-nb-dir', dir === 'prev' ? '← Previous' : 'Next →'));
+      a.appendChild(h('span', 'sp-nb-dir', dir === 'prev' ? T.prevArrow : T.nextArrow));
       var k = h('span', 'sp-nb-kind');
       k.appendChild(dot(s.stage));
       k.appendChild(doc.createTextNode(stageById[s.stage].label + ' · ' + s.kind));
@@ -231,7 +224,7 @@
       return a;
     }
     nav.appendChild(nb(prev, 'prev'));
-    var back = h('a', 'sp-nav-loop', 'Back to the research loop');
+    var back = h('a', 'sp-nav-loop', T.backLoop);
     back.href = 'index.html?open=' + encodeURIComponent(st.id);
     nav.appendChild(back);
     nav.appendChild(nb(next, 'next'));
@@ -261,17 +254,17 @@
 
     if (!D) {
       var fb = h('div', 'sp-follow');
-      fb.appendChild(h('p', null, 'Details to follow.'));
+      fb.appendChild(h('p', null, T.detailsToFollow));
       main.appendChild(fb);
       foot();
       return;
     }
     if (D.basis === 'unpublished') {
-      main.appendChild(h('p', 'sp-basis', 'Results on this page come from a manuscript in preparation and have not been peer reviewed.'));
+      main.appendChild(h('p', 'sp-basis', T.unpublished));
     }
     if (D.facts && D.facts.length) {
       var ul = h('ul', 'sp-facts');
-      ul.setAttribute('aria-label', 'Key figures');
+      ul.setAttribute('aria-label', T.keyFigures);
       ul.style.setProperty('--n', D.facts.length);
       D.facts.forEach(function (f) {
         var li = h('li', 'sp-fact');
@@ -294,14 +287,14 @@
       }));
     });
     if (D.references && D.references.length) {
-      secs.appendChild(section(D.references.length > 1 ? 'References' : 'Reference', 'refs', function (body) {
+      secs.appendChild(section(D.references.length > 1 ? T.references : T.reference, 'refs', function (body) {
         var ol = h('ol', 'sp-refs');
         D.references.forEach(function (r) {
           var li = h('li', 'sp-ref');
           li.appendChild(doc.createTextNode(r.text));
           if (r.link) {
             li.appendChild(doc.createTextNode(' '));
-            var a = ext(h('a', 'sp-ref-link', (r.label || 'Read the paper') + ' ↗')); a.href = r.link;
+            var a = ext(h('a', 'sp-ref-link', (r.label || T.readPaper) + ' ↗')); a.href = r.link;
             li.appendChild(a);
           }
           ol.appendChild(li);
@@ -315,11 +308,10 @@
 
   /* ---------- unknown or missing id ---------- */
   function renderIndex() {
-    doc.title = 'Studies · ' + P.name;
+    doc.title = T.indexTitle + ' · ' + P.name;
     var sec = h('section', 'sp-index');
-    sec.appendChild(h('h1', 'sp-index-h', 'Studies'));
-    sec.appendChild(h('p', 'sp-index-note', id ? 'There is no study with the address “' + id + '”. These are the nine studies of the research loop.'
-                                                : 'The nine studies of the research loop.'));
+    sec.appendChild(h('h1', 'sp-index-h', T.indexTitle));
+    sec.appendChild(h('p', 'sp-index-note', id ? T.noStudy(id) : T.allStudies));
     var ol = h('ol', 'sp-index-list');
     studies.forEach(function (s) {
       var li = h('li');
