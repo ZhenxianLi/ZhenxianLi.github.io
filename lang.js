@@ -1,18 +1,30 @@
-/* The language of the site, English or Chinese. Loaded in the head of both pages, before anything is built.
-   The language is taken, in this order, from ?lang=en or ?lang=zh in the address (and then remembered),
-   from the visitor's earlier choice, from the browser (Chinese when Chinese comes before English), else English.
+/* The language of the site: English, Chinese or French. Loaded in the head of both pages, before anything is built.
+   The author writes and keeps the English; the Chinese and French follow it (tools/check_translations.sh).
+   The language is taken, in this order, from ?lang=en|zh|fr in the address (and then remembered), from the
+   visitor's earlier choice, from the browser (the first of Chinese, English, French in its list), else English.
    window.LANG gives the pages:
-     code                'en' | 'zh'
+     code                'en' | 'zh' | 'fr'
      t                   the texts of the interface in that language
-     site()              window.SITE, with the Chinese texts of window.SITE_ZH (shared/zh/content.js) put in for 'zh'
+     site()              window.SITE, with the texts of window.SITE_ZH (shared/zh/content.js) or window.SITE_FR
+                         (shared/fr/content.js) put in
      apply(root)         fills the elements marked data-i18n="key" (text) and data-i18n-<attribute>="key"
-     loadDetails(ids, done)  loads shared/details/[zh/]<id>.js of each study, then calls done once (a missing
-                         Chinese file falls back to the English one; done is called after 4 s in any case)
-     link(params)        the link to the same page in the other language; params are put in its address
-     restore()           after a change of language: the page goes back to where the visitor was reading */
+     loadDetails(ids, done)  loads shared/details/[zh/|fr/]<id>.js of each study, then calls done once (a missing
+                         translation falls back to the English file; done is called after 4 s in any case)
+     link(params, to)    the link to the same page in language `to`; params are put in its address
+     switcher()          the language switch for the header of a page: EN · 中文 · FR, the current one marked
+     relink(sw, params)  gives the links of a switch new params (e.g. { open: 'jnd' })
+     restore()           after a change of language: the page goes back to where the visitor was reading
+   French typography: the texts are written with an ordinary space before : ; ? ! and inside « »; the French
+   texts are shown with non-breaking spaces there (frSpace), so that a line never starts with a colon. */
 (function () {
   'use strict';
   var KEY = 'zl-lang', doc = document, root = doc.documentElement;
+  var ORDER = ['en', 'zh', 'fr'];
+  var LANGS = {
+    en: { label: 'EN', html: 'en', title: 'English' },
+    zh: { label: '中文', html: 'zh-CN', title: '中文' },
+    fr: { label: 'FR', html: 'fr', title: 'Français' }
+  };
 
   function get(store, k) { try { return window[store].getItem(k); } catch (e) { return null; } }
   function put(store, k, v) { try { window[store].setItem(k, v); } catch (e) { /* storage blocked: no memory */ } }
@@ -24,29 +36,27 @@
   function fromBrowser() {
     var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
     for (var i = 0; i < list.length; i++) {
-      var l = String(list[i]).toLowerCase();
-      if (l.indexOf('zh') === 0) { return 'zh'; }
-      if (l.indexOf('en') === 0) { return 'en'; }
+      var l = String(list[i]).toLowerCase().slice(0, 2);
+      if (LANGS.hasOwnProperty(l)) { return l; }
     }
     return 'en';
   }
 
   var code = param('lang');
-  if (code === 'en' || code === 'zh') { put('localStorage', KEY, code); }
+  if (LANGS.hasOwnProperty(code)) { put('localStorage', KEY, code); }
   else {
     code = get('localStorage', KEY);
-    if (code !== 'en' && code !== 'zh') { code = fromBrowser(); }
+    if (!LANGS.hasOwnProperty(code)) { code = fromBrowser(); }
   }
-  root.lang = code === 'zh' ? 'zh-CN' : 'en';
+  root.lang = LANGS[code].html;
 
-  /* coming from the language link: no entrance animation, and back to the same place */
+  /* coming from the language switch: no entrance animation, and back to the same place */
   var back = get('sessionStorage', 'zl-switch');
   if (back !== null) { drop('sessionStorage', 'zl-switch'); root.classList.add('no-intro'); }
 
   var T = {
     en: {
-      other: 'zh', otherLabel: '中文', otherLang: 'zh-CN', otherTitle: '中文版',
-      portraitAlt: 'Portrait of Zhenxian Li',
+      language: 'Language', portraitAlt: 'Portrait of Zhenxian Li',
       researchLoop: 'Research loop', card: 'Study', overview: 'Overview', goThrough: 'Go through the studies',
       previous: 'Previous', next: 'Next', firstStudy: 'First study',
       ixStudies: 'Studies', ixStatus: 'Status',
@@ -74,8 +84,7 @@
       noStudy: function (id) { return 'There is no study with the address “' + id + '”. These are the nine studies of the research loop.'; }
     },
     zh: {
-      other: 'en', otherLabel: 'English', otherLang: 'en', otherTitle: 'English version',
-      portraitAlt: 'Zhenxian Li 的肖像',
+      language: '语言', portraitAlt: 'Zhenxian Li 的肖像',
       researchLoop: '研究闭环', card: '研究', overview: '概览', goThrough: '逐项浏览研究',
       previous: '上一项', next: '下一项', firstStudy: '第一项研究',
       ixStudies: '研究', ixStatus: '状态',
@@ -100,11 +109,54 @@
       unpublished: '本页结果来自撰写中的论文，尚未经过同行评审。',
       indexTitle: '研究', allStudies: '研究闭环上的九项研究。',
       noStudy: function (id) { return '没有地址为“' + id + '”的研究。以下是研究闭环上的九项研究。'; }
+    },
+    fr: {
+      language: 'Langue', portraitAlt: 'Portrait de Zhenxian Li',
+      researchLoop: 'Boucle de recherche', card: 'Étude', overview: 'Vue d’ensemble', goThrough: 'Parcourir les études',
+      previous: 'Précédente', next: 'Suivante', firstStudy: 'Première étude',
+      ixStudies: 'Études', ixStatus: 'État',
+      studies: 'Études', publications: 'Publications', inPreparation: 'En préparation', contact: 'Contact',
+      address: 'Adresse', email: 'Courriel',
+      openStudy: 'Ouvrir l’étude →', paperShort: 'Article ↗', siteShort: 'Site ↗',
+      openStudyAria: function (title) { return 'Ouvrir l’étude : ' + title; },
+      newTab: function (web) { return (web ? 'Site' : 'Article') + ' (s’ouvre dans un nouvel onglet)'; },
+      loopAria: function (labels) { return 'Boucle de recherche : ' + labels.join(', '); },
+      stepOf: function (n, of) { return 'Étape ' + n + ' sur ' + of; },
+      nStudies: function (n) { return n + (n === 1 ? ' étude' : ' études'); },
+      stepAria: function (label, text, n) { return label + '. ' + text + ' ' + n + (n === 1 ? ' étude.' : ' études.'); },
+      segAria: function (title, step, status) { return title + '. ' + step + '. ' + status.join('. ') + '.'; },
+      pos: function (i, n) { return i + ' sur ' + n; },
+      back: '← Boucle de recherche', backLoop: 'Retour à la boucle de recherche',
+      prevArrow: '← Précédente', nextArrow: 'Suivante →', otherStudies: 'Autres études',
+      wheelAria: 'Les neuf études de la boucle de recherche',
+      studyAria: function (i, n, title, here) { return i + ' sur ' + n + ' : ' + title + (here ? ' (cette page)' : ''); },
+      figAria: function (alt) { return 'Ouvrir la figure dans un nouvel onglet' + (alt ? ' : ' + alt : ''); },
+      table: 'Tableau', keyFigures: 'Chiffres clés', references: 'Références', reference: 'Référence',
+      readPaper: 'Lire l’article', detailsToFollow: 'Détails à venir.',
+      unpublished: 'Les résultats de cette page proviennent d’un manuscrit en préparation et n’ont pas été évalués par les pairs.',
+      indexTitle: 'Études', allStudies: 'Les neuf études de la boucle de recherche.',
+      noStudy: function (id) { return 'Il n’y a pas d’étude à l’adresse « ' + id + ' ». Voici les neuf études de la boucle de recherche.'; }
     }
   };
   var t = T[code];
 
-  /* the Chinese texts over the English ones: same keys; lists of objects by id, other lists by position;
+  /* French: a no-break space before :, a narrow no-break space before ; ? ! and inside « », and between a number
+     and % (an ordinary space or a word joiner is not enough: Chrome may break after an ordinary space even before
+     a colon; style.css gives the no-break space the width of a space, see :root:lang(fr)) */
+  function frSpace(s) {
+    return s.replace(/ :/g, ' :').replace(/ ([;?!»])/g, ' $1').replace(/« /g, '« ')
+            .replace(/(\d) %/g, '$1 %');
+  }
+  var KEEP = { src: 1, link: 1, href: 1, basis: 1, id: 1 };     /* never texts */
+  function frAll(o) {
+    for (var k in o) {
+      if (!o.hasOwnProperty(k) || KEEP[k]) { continue; }
+      if (typeof o[k] === 'string') { o[k] = frSpace(o[k]); }
+      else if (o[k] && typeof o[k] === 'object') { frAll(o[k]); }
+    }
+  }
+
+  /* the translated texts over the English ones: same keys; lists of objects by id, other lists by position;
      a key that the English does not have is ignored, so links, numbers and order always come from the English */
   function merge(base, over) {
     if (over == null) { return base; }
@@ -124,7 +176,11 @@
   }
   var site = null;
   function siteFor() {
-    if (!site) { site = code === 'zh' && window.SITE ? merge(window.SITE, window.SITE_ZH) : window.SITE; }
+    if (!site) {
+      var over = code === 'zh' ? window.SITE_ZH : code === 'fr' ? window.SITE_FR : null;
+      site = over && window.SITE ? merge(window.SITE, over) : window.SITE;
+      if (code === 'fr' && over) { frAll(site); }
+    }
     return site;
   }
 
@@ -145,7 +201,12 @@
   function loadDetails(ids, done) {
     var left = ids.length, called = false;
     window.DETAILS = window.DETAILS || {};
-    function finish() { if (!called) { called = true; done(); } }
+    function finish() {
+      if (called) { return; }
+      called = true;
+      if (code === 'fr') { frAll(window.DETAILS); }
+      done();
+    }
     function one() { left -= 1; if (left <= 0) { finish(); } }
     function add(src, onFail) {
       var s = doc.createElement('script');
@@ -156,15 +217,15 @@
     }
     ids.forEach(function (id) {
       var en = 'shared/details/' + encodeURIComponent(id) + '.js';
-      if (code === 'zh') { add('shared/details/zh/' + encodeURIComponent(id) + '.js', function () { add(en); }); }
+      if (code !== 'en') { add('shared/details/' + code + '/' + encodeURIComponent(id) + '.js', function () { add(en); }); }
       else { add(en); }
     });
     if (!left) { finish(); }
     setTimeout(finish, 4000);
   }
 
-  /* the same page in the other language; params (e.g. { open: 'jnd' }) replace those of the address */
-  function link(params) {
+  /* the same page in language `to`; params (e.g. { open: 'jnd' }) replace those of the address */
+  function link(params, to) {
     var q = {}, order = [];
     window.location.search.replace(/^\?/, '').split('&').forEach(function (kv) {
       if (!kv) { return; }
@@ -179,26 +240,45 @@
       q[k] = params[k] == null ? null : encodeURIComponent(params[k]);
     }
     if (!('lang' in q)) { order.push('lang'); }
-    q.lang = t.other;
+    q.lang = to;
     var parts = [];
     order.forEach(function (k) { if (q[k] != null) { parts.push(k + (q[k] === '' ? '' : '=' + q[k])); } });
     var path = window.location.pathname.split('/').pop() || '';
     return path + '?' + parts.join('&');
   }
-  /* the language link: an <a> for the header of a page; on click it remembers where the visitor was */
+  /* the language switch: the three languages, the current one marked; a click remembers where the visitor was */
   function switcher() {
-    var a = doc.createElement('a');
-    a.className = 'lang-sw';
-    a.textContent = t.otherLabel;
-    a.lang = t.otherLang;
-    a.hreflang = t.otherLang;
-    a.title = t.otherTitle;
-    a.href = link();
-    a.addEventListener('click', function (e) {
-      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
-      put('sessionStorage', 'zl-switch', String(Math.round(window.pageYOffset || 0)));
+    var box = doc.createElement('span');
+    box.className = 'lang-sw';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', t.language);
+    ORDER.forEach(function (c) {
+      var L = LANGS[c], e;
+      if (c === code) {
+        e = doc.createElement('span');
+        e.setAttribute('aria-current', 'true');
+      } else {
+        e = doc.createElement('a');
+        e.href = link(null, c);
+        e.hreflang = L.html;
+        e.setAttribute('data-lang', c);
+        e.addEventListener('click', function (ev) {
+          if (ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) { return; }
+          put('sessionStorage', 'zl-switch', String(Math.round(window.pageYOffset || 0)));
+        });
+      }
+      e.className = 'lang-opt';
+      e.lang = L.html;
+      e.title = L.title;
+      e.textContent = L.label;
+      box.appendChild(e);
     });
-    return a;
+    return box;
+  }
+  function relink(box, params) {
+    Array.prototype.forEach.call(box.querySelectorAll('a[data-lang]'), function (a) {
+      a.href = link(params, a.getAttribute('data-lang'));
+    });
   }
   function restore() {
     var y = back === null ? NaN : parseInt(back, 10);
@@ -210,5 +290,5 @@
   }
 
   window.LANG = { code: code, t: t, site: siteFor, apply: apply, loadDetails: loadDetails, link: link,
-                  switcher: switcher, restore: restore };
+                  switcher: switcher, relink: relink, restore: restore };
 })();

@@ -27,9 +27,9 @@
 
   /* ---------- helpers ---------- */
   function $(id) { return doc.getElementById(id); }
-  /* text into an element; a number and its percent sign ("62 %") are kept on one line */
+  /* text into an element; a number and its unit ("62 %", "1.65 mm", "100 km/h") are kept on one line */
   function fill(e, text) {
-    var parts = String(text).split(/(\S*\d %)/);
+    var parts = String(text).split(/(\S*\d (?:%|mm|cm|km\/h|m\/s|dB\(A\)|dB|kHz|Hz|ms|sone|s)(?![A-Za-z0-9]))/);
     if (parts.length === 1) { e.textContent = parts[0]; return; }
     parts.forEach(function (p, i) {
       if (!p) { return; }
@@ -139,6 +139,7 @@
   $('intro').textContent = R.intro;
   $('hint').textContent = hoverNone ? R.hintTouch : R.hintHover;      /* texts in shared/content.js */
   $('eyebrow').textContent = R.eyebrow;
+  $('hub-label').textContent = R.label;
   $('hub-q').textContent = R.question;
   $('hub-note').textContent = R.note;
 
@@ -417,8 +418,8 @@
     roNav.classList.toggle('at-rest', !key);
     $('next-label').textContent = key ? T.next : T.firstStudy;
     $('pos').textContent = st ? T.pos(studies.indexOf(st) + 1, studies.length) : '';
-    /* the language link opens the other language on the same selection */
-    langA.href = L.link({ open: id || state.step || null });
+    /* the language switch opens the other languages on the same selection */
+    L.relink(langA, { open: id || state.step || null });
   }
 
   function select(id) {
@@ -552,6 +553,25 @@
     });
     sec.appendChild(ul);
     groups.appendChild(sec);
+  });
+
+  /* ---------- research outside the PhD: one card per project ---------- */
+  var O = SITE.other;
+  $('other-h').textContent = O.heading;
+  $('other-intro').textContent = O.intro;
+  O.projects.forEach(function (p) {
+    var c = h('article', 'o-card');
+    c.appendChild(h('p', 'o-eyebrow', p.years + ' · ' + p.kind));
+    c.appendChild(h('h3', 'o-title', p.title));
+    var tx = h('p', 'o-text'); fill(tx, p.text); c.appendChild(tx);
+    c.appendChild(h('p', 'o-team', p.team));
+    var ls = h('p', 'o-links');
+    p.links.forEach(function (l) {
+      var a = h('a', 'o-pill', l.label + ' ↗'); a.href = l.href; a.target = '_blank'; a.rel = 'noopener';
+      ls.appendChild(a);
+    });
+    c.appendChild(ls);
+    $('other-grid').appendChild(c);
   });
 
   /* ---------- publications ---------- */

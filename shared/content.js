@@ -18,7 +18,8 @@ window.SITE = {
   },
 
   research: {
-    eyebrow: "PhD research",
+    label: "PhD research",
+    eyebrow: "Research loop",
     question: "How does the sound of electric vehicles affect the driver?",
     intro: "A car's speed and load set the sound in its cabin. The driver hears this sound and works the pedals, and the speed changes again. Each study looks at one step of this loop.",
     note: "A driving simulator closes the loop in the lab.",
@@ -79,6 +80,30 @@ window.SITE = {
       status: "progress", note: "Journal article in preparation" }
   ],
 
+  other: {
+    heading: "Other research",
+    intro: "Two projects in spatial audio, outside the PhD.",
+    projects: [
+      { id: "pinna", years: "2026", kind: "Preprint",
+        title: "Dense pinna landmarks from 3D head meshes",
+        text: "Individual head-related transfer functions (HRTFs) can be computed from a 3D scan of the head, and the pipeline needs landmarks on the ear. The estimator places 205 landmarks on the pinna with an error of 1.65 mm (55 subjects, cross-validated). The change this error makes to the simulated HRTF is about a third of the difference between two people.",
+        team: "With Yi Zhu and Yuanyuan Bao.",
+        links: [
+          { label: "Preprint", href: "https://www.researchgate.net/publication/419018528_Estimation_of_Dense_Pinna_Landmarks_from_3D_Head_Meshes" },
+          { label: "Code", href: "https://github.com/ZhenxianLi/Mesh2PinnaLandmark" }
+        ] },
+      { id: "srir", years: "2023–2025", kind: "MSc project and conference paper",
+        title: "Extrapolating a spatial room impulse response",
+        text: "A higher-order Ambisonic room impulse response measured at one position is moved to other source and listener positions. The image source method, run on the room geometry, gives the direction, delay and level of the direct sound and the early reflections, and the measured response is rotated, delayed and scaled to match. The direct sound was extrapolated well, the early reflections less accurately.",
+        team: "MSc project at the University of Edinburgh (2023); paper with Thomas McKenzie at the Linux Audio Conference 2025, Lyon.",
+        links: [
+          { label: "Paper", href: "https://www.researchgate.net/publication/393121439_Spatial_Room_Impulse_Response_Extrapolation_Using_the_Image_Source_Method" },
+          { label: "MSc report", href: "https://www.researchgate.net/publication/374632436_Spatial_Room_Impulse_Response_Extrapolation" },
+          { label: "Code", href: "https://github.com/ZhenxianLi/srir_extrap_LAC2025_ZL_TM" }
+        ] }
+    ]
+  },
+
   publications: [
     { year: 2026, study: "jnd",
       title: "The Influence of Interior Noise on Just-Noticeable Speed Differences in Conventional and Electric Vehicles",
@@ -90,7 +115,11 @@ window.SITE = {
       authors: "Z. Li, E. Parizet", venue: "Forum Acusticum 2026, Graz", link: "https://www.researchgate.net/publication/414382635_EVALUATION_OF_PSYCHOACOUSTIC_TONALITY_MODELS_FOR_CABIN_NOISE_ACROSS_VEHICLE_POWERTRAINS" },
     { year: 2026, study: "spatial",
       title: "Order-Based Spatial Decomposition in Higher-Order Ambisonics for Vehicle Interior Noise Analysis",
-      authors: "Z. Li", venue: "Forum Acusticum 2026, Graz", link: "https://www.researchgate.net/publication/414380572_ORDER-BASED_SPATIAL_DECOMPOSITION_IN_HIGHER-ORDER_AMBISONICS_FOR_VEHICLE_INTERIOR_NOISE_ANALYSIS" }
+      authors: "Z. Li", venue: "Forum Acusticum 2026, Graz", link: "https://www.researchgate.net/publication/414380572_ORDER-BASED_SPATIAL_DECOMPOSITION_IN_HIGHER-ORDER_AMBISONICS_FOR_VEHICLE_INTERIOR_NOISE_ANALYSIS" },
+    { year: 2025,
+      title: "Spatial Room Impulse Response Extrapolation Using the Image Source Method",
+      authors: "Z. Li, T. McKenzie", venue: "19th Linux Audio Conference (LAC 2025), Lyon",
+      link: "https://www.researchgate.net/publication/393121439_Spatial_Room_Impulse_Response_Extrapolation_Using_the_Image_Source_Method" }
   ],
   inPreparation: [
     "Tonality metrics and listening tests with electric, hybrid and combustion-engine cabin sound (journal article)",

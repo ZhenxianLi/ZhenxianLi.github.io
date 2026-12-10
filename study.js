@@ -19,9 +19,9 @@
 
   /* ---------- helpers ---------- */
   function $(id) { return doc.getElementById(id); }
-  /* text into an element; a number and its percent sign ("62 %") are kept on one line */
+  /* text into an element; a number and its unit ("62 %", "1.65 mm", "100 km/h") are kept on one line */
   function fill(e, text) {
-    var parts = String(text).split(/(\S*\d %)/);
+    var parts = String(text).split(/(\S*\d (?:%|mm|cm|km\/h|m\/s|dB\(A\)|dB|kHz|Hz|ms|sone|s)(?![A-Za-z0-9]))/);
     if (parts.length === 1) { e.textContent = parts[0]; return; }
     parts.forEach(function (p, i) {
       if (!p) { return; }
@@ -74,7 +74,8 @@
 
   doc.title = st.title + ' · ' + P.name;
   doc.body.setAttribute('data-sp-step', st.stage);
-  $('sp-back').href = 'index.html?open=' + encodeURIComponent(st.id);
+  /* the name and the back link both lead to the loop with this study open (on phones the back link is hidden) */
+  $('sp-back').href = $('sp-name').href = 'index.html?open=' + encodeURIComponent(st.id);
 
   /* ---------- load the details ---------- */
   L.loadDetails([st.id], function () { renderStudy(window.DETAILS[st.id] || null); L.restore(); });

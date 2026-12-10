@@ -35,6 +35,7 @@ body[data-sp-step="action"]     { --c: var(--action);     --c-deep: var(--action
 .sp-bar-back:hover { color: var(--ink) !important; }
 .sp-bar-r { display: flex; align-items: center; gap: var(--s5); }
 .sp-bar .lang-sw { font-size: 14px; }
+.sp-bar-name, .sp-bar-back { white-space: nowrap; }
 /* Chinese: no negative tracking on titles (the characters would touch), no italic (Chinese has none) */
 :lang(zh) .sp-title, :lang(zh) .sp-index-h, :lang(zh) .sp-nb-title, :lang(zh) .sp-sec-h, :lang(zh) .sp-fact-v { letter-spacing: 0; }
 :lang(zh) .sp-follow p { font-style: normal; }
@@ -224,6 +225,11 @@ body[data-sp-step="action"]     { --c: var(--action);     --c-deep: var(--action
   .sp-fact { border-bottom: 1px solid var(--hair); padding: var(--s4) var(--s4); }
   .sp-fact:nth-child(2n+1) { border-left: 0; padding-left: 0; }
   .sp-fact:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+/* phones: the bar keeps the name and the language switch, which do not fit on one line with the back link (the
+   French one is the longest); the name leads back to the loop as well (study.js), so does the link at the end */
+@media (max-width: 560px) {
+  .sp-bar-back { display: none; }
 }
 @media (max-width: 700px) {
   .sp-body { --sp-fs: 17px; }
